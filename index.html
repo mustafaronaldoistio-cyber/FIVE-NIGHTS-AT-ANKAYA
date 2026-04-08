@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>FNAF: Çankaya Ortaokulu - Poster Edition</title>
+<style>
+    body { margin: 0; background: black; color: white; font-family: 'Courier New', Courier, monospace; overflow: hidden; user-select: none; }
+    
+    /* ANA GİRİŞ EKRANI */
+    #main-menu { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 50000; text-align: center; }
+    #menu-title { font-size: 50px; font-weight: bold; text-shadow: 0 0 15px red; animation: titleGlow 2s infinite; margin-bottom: 50px; }
+    #play-btn { padding: 20px 60px; background: transparent; border: 3px solid white; color: white; font-size: 30px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+    #play-btn:hover { background: white; color: black; box-shadow: 0 0 20px white; }
+
+    @keyframes titleGlow { 0%, 100% { text-shadow: 0 0 10px red; } 50% { text-shadow: 0 0 30px red, 0 0 10px white; } }
+
+    /* OYUN ALANI */
+    #game-container { display: none; position: fixed; inset: 0; background: #050505; }
+    
+    #view { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; width: 80%; height: 60%; border: 2px solid #333; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #111; position: relative; }
+    
+    #static { position: absolute; inset: 0; background: url('https://media.giphy.com/media/oEI9uWUicGk58S9yIs/giphy.gif'); opacity: 0.1; pointer-events: none; display: none; z-index: 5; }
+
+    #top-ui { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: flex-end; font-size: 24px; text-shadow: 2px 2px black; }
+    #time-info { color: #fff; }
+
+    #fight-ui { display: none; position: absolute; top: 100px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 10; }
+    #progress-container { width: 300px; height: 20px; background: #222; border: 2px solid white; margin-bottom: 10px; }
+    #progress-bar { width: 0%; height: 100%; background: lime; box-shadow: 0 0 10px lime; }
+    #win-btn { padding: 15px 30px; background: white; color: black; border: none; font-weight: bold; cursor: pointer; font-size: 18px; }
+    #timer-ui { color: red; font-size: 20px; font-weight: bold; margin-top: 5px; }
+
+    #cams { position: absolute; bottom: 30px; right: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cam-btn { padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid white; color: white; cursor: pointer; font-size: 12px; }
+
+    /* POSTER SİSTEMİ */
+    #poster { position: absolute; bottom: 10px; right: 10px; width: 60px; height: 80px; border: 1px solid #000; background-size: cover; display: none; z-index: 2; }
+    #full-screen-secret { display: none; position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 20000; }
+
+    /* KARAKTERLER */
+    .char { width: 85px; height: 85px; margin: 10px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; font-weight: bold; overflow: hidden; }
+    .blue { background: blue; box-shadow: 0 0 20px blue; }
+    .yellow { background: yellow; color: black; box-shadow: 0 0 20px yellow; }
+    .green { background: green; color: white; box-shadow: 0 0 20px green; }
+    .pink { background: hotpink; color: white; box-shadow: 0 0 20px hotpink; }
+    .purple { background: indigo; color: white; }
+    .white { background: white; color: black; }
+    .dead { transform: rotate(90deg); opacity: 0.7; border: 5px solid red; box-shadow: none; }
+
+    /* JUMPSCARE */
+    #jumpscare-overlay { display: none; position: fixed; inset: 0; background: black; z-index: 1000; overflow: hidden; justify-content: center; align-items: center; flex-direction: column; }
+    #giant-necdet { width: 100vw; height: 100vh; background: blue; animation: scream 0.05s infinite; }
+    #death-text { position: absolute; color: red; font-size: 80px; font-weight: 900; text-align: center; text-shadow: 5px 5px 0px black; transform: rotate(-5deg); z-index: 1001; }
+
+    @keyframes scream {
+        0% { transform: scale(1.1) translate(10px, 10px); background: blue; }
+        50% { transform: scale(1.3) translate(-15px, -15px); background: darkblue; }
+        100% { transform: scale(1.1) translate(5px, 5px); background: blue; }
+    }
+
+    #win-screen { display: none; position: fixed; inset: 0; background: black; z-index: 10000; justify-content: center; align-items: center; overflow: hidden; }
+    .time-container { position: relative; height: 120px; width: 400px; text-align: center; }
+    .time-text { position: absolute; width: 100%; font-size: 100px; font-weight: bold; transition: transform 5s ease-in-out, opacity 4s ease-in-out; }
+    #five-am { transform: translateY(0); opacity: 1; }
+    #six-am { transform: translateY(120px); opacity: 0; }
+    .shake { animation: shake 0.1s infinite; }
+    @keyframes shake { 0% { transform: translate(4px, 4px); } 50% { transform: translate(-4px, -4px); } 100% { transform: translate(0,0); } }
+</style>
+</head>
+<body>
+
+<div id="main-menu">
+    <div id="menu-title">ÇANKAYA ORTAOKULUNDA 5 GECE<br>(daha bitmedi)</div>
+    <button id="play-btn">OYNA</button>
+</div>
+
+<div id="game-container">
+    <div id="static"></div>
+    <div id="top-ui">
+        <div id="time-info"><span id="time-val">12</span> AM</div>
+    </div>
+    <div id="fight-ui">
+        <div id="progress-container"><div id="progress-bar"></div></div>
+        <button id="win-btn" onmousedown="hitNecdet()">NECDETİ YEN!</button>
+        <div id="timer-ui">SÜRE: <span id="time-left">10</span>s</div>
+    </div>
+    <div id="view">
+        <div id="poster"></div>
+    </div>
+    <div id="cams">
+        <button class="cam-btn" onclick="changeCam('5C')">5/C</button>
+        <button class="cam-btn" onclick="changeCam('5B')">5/B</button>
+        <button class="cam-btn" onclick="changeCam('5D')">5/D (ALİCAN)</button>
+        <button class="cam-btn" onclick="changeCam('5A')">5/A</button>
+        <button class="cam-btn" onclick="changeCam('B')">BAHÇE</button>
+    </div>
+</div>
+
+<div id="full-screen-secret"></div>
+
+<div id="jumpscare-overlay">
+    <div id="giant-necdet"></div>
+    <div id="death-text">ÖLDÜN LAN SOĞAN!</div>
+</div>
+
+<div id="win-screen">
+    <div class="time-container">
+        <div id="five-am" class="time-text">5 AM</div>
+        <div id="six-am" class="time-text">6 AM</div>
+    </div>
+</div>
+
+<script>
+    const staticSnd = new Audio('https://www.soundjay.com/vhs/vhs-static-01.mp3');
+    const ambientSnd = new Audio('https://www.soundjay.com/ambient/boarding-area-1.mp3');
+    const screamSnd = new Audio('https://www.soundjay.com/human/man-scream-01.mp3');
+    const hitSnd = new Audio('https://www.soundjay.com/button/button-16.mp3');
+    const winSnd = new Audio('https://files.catbox.moe/di1fvj.mp3');
+
+    let necdetPos = "5C";
+    let alicanStatus = "alive";
+    let isFighting = false;
+    let time = 0;
+    let currentCam = "5C";
+    let clickCount = 0;
+    let gameActive = false;
+    let necdetTimer = null;
+    let timeLeft = 10;
+    
+    // Poster Durumları
+    let posterChanceTriggered = false;
+
+    // ANA MENÜ KONTROLÜ
+    document.getElementById("play-btn").onclick = startGame;
+
+    function startGame() {
+        document.getElementById("main-menu").style.display = "none";
+        document.getElementById("game-container").style.display = "block";
+        gameActive = true;
+        
+        staticSnd.play(); // Başlangıç cızırtısı
+        ambientSnd.loop = true;
+        ambientSnd.volume = 0.4;
+        ambientSnd.play().catch(() => {});
+        renderCam();
+        
+        setInterval(() => {
+            if(!gameActive) return;
+            time++;
+            document.getElementById("time-val").innerText = time >= 6 ? "6" : time;
+            if(time >= 6) winGame();
+        }, 45000);
+
+        setInterval(necdetAI, 5000);
+    }
+
+    function necdetAI() {
+        if(!gameActive || necdetPos === "B" || isFighting) return;
+        if(Math.random() < 0.38) {
+            if(necdetPos === "5C") necdetPos = "5B";
+            else if(necdetPos === "5B") { necdetPos = "5D"; startAlicanFight(); }
+            else if(necdetPos === "5D" && alicanStatus === "dead") necdetPos = "5A";
+            else if(necdetPos === "5A") { necdetPos = "B"; startNecdetTimer(); }
+            if(currentCam === necdetPos) triggerStatic();
+            renderCam();
+        }
+    }
+
+    function startAlicanFight() {
+        isFighting = true;
+        renderCam();
+        setTimeout(() => {
+            if(Math.random() < 0.5) {
+                winGame();
+            } else {
+                alicanStatus = "dead";
+                isFighting = false;
+                triggerStatic();
+                renderCam();
+            }
+        }, 3000);
+    }
+
+    function startNecdetTimer() {
+        timeLeft = 10;
+        document.getElementById("time-left").innerText = timeLeft;
+        necdetTimer = setInterval(() => {
+            if(!gameActive) return;
+            timeLeft--;
+            document.getElementById("time-left").innerText = timeLeft;
+            if(timeLeft <= 0) { clearInterval(necdetTimer); jumpscare(); }
+        }, 1000);
+    }
+
+    function changeCam(camName) {
+        if(!gameActive) return;
+        currentCam = camName;
+        triggerStatic();
+        renderCam();
+    }
+
+    function renderCam() {
+        const view = document.getElementById("view");
+        const poster = document.getElementById("poster");
+        document.getElementById("fight-ui").style.display = (necdetPos === "B") ? "block" : "none";
+        
+        // Önce temizle ama poster divini koru
+        const oldContent = view.querySelectorAll('.char, h3, h2, div:not(#poster)');
+        oldContent.forEach(el => el.remove());
+
+        // Poster Mantığı (Sadece 5/C'de görünür)
+        if(currentCam === "5C") {
+            poster.style.display = "block";
+            // %1 ihtimal kontrolü (Henüz tetiklenmediyse)
+            if(!posterChanceTriggered && Math.random() < 0.01) {
+                posterChanceTriggered = true;
+                poster.style.backgroundImage = "url('https://files.catbox.moe/2mv7uy.jpeg')";
+                // 30 saniye sonra ekranı kapla
+                setTimeout(() => {
+                    if(gameActive) {
+                        const fs = document.getElementById("full-screen-secret");
+                        fs.style.backgroundImage = "url('https://files.catbox.moe/2mv7uy.jpeg')";
+                        fs.style.display = "block";
+                        setTimeout(jumpscare, 3000);
+                    }
+                }, 30000);
+            } else if(!posterChanceTriggered) {
+                poster.style.backgroundImage = "url('https://files.catbox.moe/docys9.jpeg')";
+            }
+        } else {
+            poster.style.display = "none";
+        }
+
+        let content = "";
+        if(currentCam === "5C") {
+            content = necdetPos === "5C" ? `<div class="char blue">NECDET</div>` : `<h3>5/C Temiz</h3>`;
+        } else if(currentCam === "5B") {
+            content = `<div class="char purple">ERTU</div>`;
+            if(necdetPos === "5B") content += `<div class="char blue">NECDET</div>`;
+        } else if(currentCam === "5D") {
+            if(isFighting) content = `<div class="char blue shake"></div><div class="char yellow shake">ALİCAN</div><h2>DÖVÜŞÜYORLAR!</h2>`;
+            else if(alicanStatus === "dead") content = `<div class="char yellow dead">ALİCAN</div>${necdetPos === "5D" ? '<div class="char blue"></div>' : ''}`;
+            else content = `<div class="char yellow">ALİCAN</div>`;
+        } else if(currentCam === "5A") {
+            content = `<div style="display:flex"><div class="char pink">REHBER HOCASININ KIZI</div><div class="char green">AYHAN</div></div>`;
+            if(necdetPos === "5A") content += `<div class="char blue">NECDET</div>`;
+        } else if(currentCam === "B") {
+            if(necdetPos === "B") content = `<div class="char blue shake" style="width:130px; height:130px;">NECDET</div><h2 style="color:red">İÇERİDE!</h2>`;
+            content += `<div class="char white">OYUNCU</div>`;
+        }
+        view.insertAdjacentHTML('beforeend', content);
+    }
+
+    function hitNecdet() {
+        if(!gameActive) return;
+        hitSnd.currentTime = 0; hitSnd.play();
+        clickCount++;
+        document.getElementById("progress-bar").style.width = (clickCount / 20) * 100 + "%";
+        if(clickCount >= 20) {
+            clearInterval(necdetTimer);
+            necdetPos = "5C";
+            clickCount = 0;
+            document.getElementById("progress-bar").style.width = "0%";
+            triggerStatic();
+            renderCam();
+        }
+    }
+
+    function triggerStatic() {
+        staticSnd.currentTime = 0; staticSnd.play();
+        document.getElementById("static").style.display = "block";
+        setTimeout(() => document.getElementById("static").style.display = "none", 300);
+    }
+
+    function jumpscare() {
+        gameActive = false;
+        ambientSnd.pause();
+        screamSnd.play();
+        document.getElementById("full-screen-secret").style.display = "none";
+        document.getElementById("jumpscare-overlay").style.display = "flex";
+    }
+
+    function winGame() {
+        if(!gameActive) return;
+        gameActive = false;
+        ambientSnd.pause();
+        winSnd.currentTime = 0;
+        winSnd.play().catch(e => console.log("Ses hatası:", e));
+        if(necdetTimer) clearInterval(necdetTimer);
+        document.getElementById("game-container").style.display = "none";
+        document.getElementById("win-screen").style.display = "flex";
+        setTimeout(() => {
+            document.getElementById("five-am").style.transform = "translateY(-120px)";
+            document.getElementById("five-am").style.opacity = "0";
+            document.getElementById("six-am").style.transform = "translateY(0)";
+            document.getElementById("six-am").style.opacity = "1";
+        }, 1200);
+    }
+
+    window.EndNight = function() {
+        if(!gameActive) return console.log("Oyun başlamadı!");
+        winGame();
+    };
+</script>
+</body>
+</html> 
